@@ -66995,9 +66995,12 @@ function cleanCore(raw, stripTrunkZero){
     }
   }
 
-  /* ---- 3. Contact Person / Sales Man: strip a role/salutation into itself
-     cleanly, and reject values that are actually junk in this field ---- */
-  for(const f of ["ContactPerson","SalesMan"]){
+  /* ---- 3. Contact Person / Sales Man / Executive / Customer Type: strip a
+     role/salutation into itself cleanly, and reject values that are
+     actually junk in this field. Executive and CustomerType were added to
+     CHECKED_NEW_FIELD_IDS as "agreed checks" but had no actual check wired
+     up - treated here as ordinary name-type fields, same as ContactPerson. ---- */
+  for(const f of ["ContactPerson","SalesMan","Executive","CustomerType"]){
     const v = out[f];
     if(v && hasRoleOrSalutation(v)){
       const cleaned = v.replace(ROLE_RE,"").replace(SALUTATION_RE,"").trim();
@@ -67339,6 +67342,12 @@ function cleanCore(raw, stripTrunkZero){
     if(out.ShipContactPerson && hasRoleOrSalutation(out.ShipContactPerson)){
       const c = out.ShipContactPerson.replace(ROLE_RE, "").replace(SALUTATION_RE, "").trim();
       if(c && c !== out.ShipContactPerson) correct("ShipContactPerson", out.ShipContactPerson, c, `Stripped a title/salutation out of the name, keeping the field name-only.`);
+    }
+    // ShipLocationName was listed in SHIP_FIELD_IDS alongside the other ship-tab
+    // fields but had no check at all - treated here as an ordinary name field.
+    if(out.ShipLocationName && hasRoleOrSalutation(out.ShipLocationName)){
+      const c = out.ShipLocationName.replace(ROLE_RE, "").replace(SALUTATION_RE, "").trim();
+      if(c && c !== out.ShipLocationName) correct("ShipLocationName", out.ShipLocationName, c, `Stripped a title/salutation out of the name, keeping the field name-only.`);
     }
     if(out.ShipAddress && (looksLikeIFSC(out.ShipAddress) || looksLikeBankRef(out.ShipAddress)))
       correct("ShipAddress", out.ShipAddress, "", `"${out.ShipAddress}" looks like a bank/IFSC reference, not a shipping address - cleared. Needs a human to supply the real address.`);
